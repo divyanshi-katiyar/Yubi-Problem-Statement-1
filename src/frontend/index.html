@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yubi Fixed-Income Pricing &amp; Elasticity Workbench</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark">Y</span>
+        <div>
+          <h1>Fixed-Income Pricing &amp; Elasticity Workbench</h1>
+          <p class="subtitle">Deterministic Term-Sheet Engine &middot; 28-Digit Decimal Parity &middot; Market Clearing</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <select id="preset-select" aria-label="Load Instrument Preset">
+          <option value="">Load Instrument Preset...</option>
+        </select>
+        <button id="btn-export-csv" class="btn-secondary" type="button">Export Cash Flows (CSV)</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left Column: Term Sheet & Market Inputs -->
+    <aside class="panel inputs-panel">
+      <h2>Term Sheet &amp; Market Data</h2>
+      <form id="pricing-form">
+        <div class="form-grid">
+          <label>Bond ID
+            <input type="text" id="bond_id" value="IN0020230085" required />
+          </label>
+          <label>Face Value
+            <input type="number" id="face_value" value="100" step="0.01" min="0.01" required />
+          </label>
+          <label>Issue Date
+            <input type="date" id="issue_date" value="2023-08-14" required />
+          </label>
+          <label>Maturity Date
+            <input type="date" id="maturity_date" value="2033-08-14" required />
+          </label>
+          <label>Settlement Date
+            <input type="date" id="settlement_date" value="2026-12-04" required />
+          </label>
+          <label>Coupon Rate (%)
+            <input type="number" id="coupon_rate" value="7.18" step="0.01" min="0" max="100" required />
+          </label>
+          <label>Yield to Maturity (%)
+            <input type="number" id="ytm" value="6.85" step="0.01" min="-10" max="100" required />
+          </label>
+          <label>Frequency
+            <select id="frequency">
+              <option value="2" selected>Semi-Annual (2)</option>
+              <option value="1">Annual (1)</option>
+              <option value="4">Quarterly (4)</option>
+              <option value="12">Monthly (12)</option>
+              <option value="0">Zero-Coupon (0)</option>
+            </select>
+          </label>
+          <label>Day-Count Convention
+            <select id="day_count">
+              <option value="ACT/365F" selected>ACT/365F</option>
+              <option value="ACT/360">ACT/360</option>
+              <option value="ACT/ACT_ICMA">ACT/ACT ICMA</option>
+              <option value="ACT/ACT_ISDA">ACT/ACT ISDA</option>
+              <option value="30/360_US">30/360 US</option>
+              <option value="30E/360">30E/360</option>
+            </select>
+          </label>
+          <label>Business Day Conv.
+            <select id="business_day_convention">
+              <option value="MODIFIED_FOLLOWING" selected>Modified Following</option>
+              <option value="FOLLOWING">Following</option>
+              <option value="PRECEDING">Preceding</option>
+              <option value="UNADJUSTED">Unadjusted</option>
+            </select>
+          </label>
+          <label>Holiday Calendar
+            <select id="calendar">
+              <option value="INDIA_NSE" selected>INDIA_NSE</option>
+              <option value="TARGET">TARGET</option>
+              <option value="US_SIFMA">US_SIFMA</option>
+              <option value="NONE">NONE</option>
+            </select>
+          </label>
+          <label>Stub Type
+            <select id="stub_type">
+              <option value="SHORT_FIRST" selected>Short First</option>
+              <option value="LONG_FIRST">Long First</option>
+              <option value="SHORT_LAST">Short Last</option>
+              <option value="LONG_LAST">Long Last</option>
+              <option value="NONE">None</option>
+            </select>
+          </label>
+        </div>
+
+        <hr class="divider" />
+        <h3>Price Elasticity of Demand</h3>
+        <div class="form-grid">
+          <label>Elasticity (&epsilon;)
+            <input type="number" id="elasticity_coeff" value="-1.8" step="0.1" max="-0.01" min="-20" required />
+          </label>
+          <label>Ref. Demand (Q&#8320;)
+            <input type="number" id="reference_demand" value="1250" step="10" min="1" required />
+          </label>
+          <label>Target Supply
+            <input type="number" id="target_supply" value="1000" step="10" min="1" required />
+          </label>
+          <label>Yield Shock (bps)
+            <input type="number" id="shock_bps" value="50" step="5" required />
+          </label>
+        </div>
+
+        <div class="btn-row">
+          <button type="submit" class="btn-primary">Price &amp; Analyze</button>
+          <button type="button" id="btn-compare" class="btn-secondary">Run Shock Comparison</button>
+        </div>
+      </form>
+      <div id="error-banner" class="error-banner hidden" role="alert"></div>
+    </aside>
+
+    <!-- Right Column: Analytical Output -->
+    <section class="results-area">
+      <!-- Key Valuation & Risk Table -->
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Valuation &amp; Risk Sensitivities</h2>
+          <span id="parity-badge" class="badge">Parity: --</span>
+        </div>
+        <div class="metrics-table-wrap">
+          <table class="metrics-table">
+            <thead>
+              <tr>
+                <th>Clean Price</th>
+                <th>Dirty Price</th>
+                <th>Accrued Int.</th>
+                <th>YTM</th>
+                <th>Mod. Duration</th>
+                <th>Eff. Duration</th>
+                <th>DV01</th>
+                <th>Convexity</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td id="m-clean" class="mono">--</td>
+                <td id="m-dirty" class="mono">--</td>
+                <td id="m-accrued" class="mono">--</td>
+                <td id="m-ytm" class="mono">--</td>
+                <td id="m-moddur" class="mono">--</td>
+                <td id="m-effdur" class="mono">--</td>
+                <td id="m-dv01" class="mono">--</td>
+                <td id="m-conv" class="mono">--</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Two-Column Charts: Cash-Flow Timeline + Elasticity Curve -->
+      <div class="charts-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Cash-Flow &amp; Present Value Timeline</h2>
+            <span class="legend-inline">
+              <span class="dot navy"></span> Nominal CF
+              <span class="dot green"></span> Present Value
+            </span>
+          </div>
+          <svg id="cf-chart" class="chart-svg" viewBox="0 0 600 240" preserveAspectRatio="xMidYMid meet"></svg>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Price Elasticity &amp; Market Clearing</h2>
+            <span id="clearing-badge" class="badge green-badge">Clearing: --</span>
+          </div>
+          <svg id="ped-chart" class="chart-svg" viewBox="0 0 600 240" preserveAspectRatio="xMidYMid meet"></svg>
+          <div class="ped-summary" id="ped-summary"></div>
+        </div>
+      </div>
+
+      <!-- Shock Comparison Panel -->
+      <div id="compare-panel" class="panel hidden">
+        <div class="panel-header">
+          <h2>Scenario Comparison (Base vs. Yield Shock)</h2>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Metric</th>
+              <th>Base Scenario</th>
+              <th>Shocked Scenario</th>
+              <th>Delta</th>
+            </tr>
+          </thead>
+          <tbody id="compare-tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- Cash-Flow Schedule Table -->
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Deterministic Cash-Flow Schedule</h2>
+          <span id="cf-count" class="muted">0 periods</span>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Accrual Start</th>
+                <th>Accrual End</th>
+                <th>Payment Date</th>
+                <th>DCF</th>
+                <th>Rate</th>
+                <th>Coupon</th>
+                <th>Principal</th>
+                <th>Total CF</th>
+                <th>Disc. Factor</th>
+                <th>Present Value</th>
+              </tr>
+            </thead>
+            <tbody id="cf-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
