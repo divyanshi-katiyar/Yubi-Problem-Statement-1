@@ -1,8 +1,8 @@
 **Submission Header:** Problem 1 – High-Precision Bond Pricing Engine  
-**Candidate Name:** [Candidate Full Name]  
-**Institution & Roll Identifier:** [College Name | Roll Number]  
-**GitHub Repository Link:** [URL]  
-**Target Commit Hash:** [To be filled after final push]
+**Candidate Name:** Divyanshi Katiyar  
+**Institution & Roll Identifier:** Vellore Institute of Technology (Bhopal Campus) | 23BCE11246  
+**GitHub Repository Link:** https://github.com/divyanshi-katiyar/Yubi-Problem-Statement-1.git  
+**Target Commit Hash:** Pending final push
 
 ---
 
