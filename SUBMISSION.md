@@ -2,7 +2,7 @@
 **Candidate Name:** Divyanshi Katiyar  
 **Institution & Roll Identifier:** Vellore Institute of Technology (Bhopal Campus) | 23BCE11246  
 **GitHub Repository Link:** https://github.com/divyanshi-katiyar/Yubi-Problem-Statement-1.git  
-**Target Commit Hash:** f32ea27
+**Target Commit Hash:** 2f78c6f
 
 ---
 
